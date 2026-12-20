@@ -3574,9 +3574,8 @@ end
 -- 7. TINYSCRIPT TAB (WEBSITE & DISCORD)
 do
     local frame = UI.ContentFrames.TinyScript
-    local WebsiteUrl = "https://tinyscript.vercel.app"
-    local DiscordCode = "EypkZGHv6Q"
-    local DiscordUrl = "https://discord.gg/" .. DiscordCode
+    local WebsiteUrl = "https://tinyscript.xyz"
+    local DiscordUrl = "https://tinyscript.xyz/verify"
 
     local function CopyLink(text, label)
         local fn = setclipboard or toclipboard or (Clipboard and Clipboard.set)
@@ -3643,31 +3642,8 @@ do
     discUrlLbl.ZIndex = 3
 
     CreateButton(frame, "Copy Discord Invite", function()
-        CopyLink(DiscordUrl, "Discord invite")
+        CopyLink(DiscordUrl, "Discord link")
     end, 5)
-
-    CreateButton(frame, "Join Discord (Desktop RPC)", function()
-        local req = (syn and syn.request) or http_request or request or (http and http.request)
-        local sent = false
-        if req then
-            sent = pcall(function()
-                req({
-                    Url = "http://127.0.0.1:6463/rpc?v=1",
-                    Method = "POST",
-                    Headers = {
-                        ["Content-Type"] = "application/json",
-                        ["Origin"] = "https://discord.com",
-                    },
-                    Body = Services.HttpService:JSONEncode({
-                        cmd = "INVITE_BROWSER",
-                        args = { code = DiscordCode },
-                        nonce = Services.HttpService:GenerateGUID(false),
-                    }),
-                })
-            end)
-        end
-        CopyLink(DiscordUrl, sent and "Discord prompt sent & invite" or "Discord invite")
-    end, 6)
 
     table.insert(State.ThemeBindings, function()
         siteTitle.TextColor3 = CurrentTheme.text
