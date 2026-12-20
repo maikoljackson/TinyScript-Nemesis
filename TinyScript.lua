@@ -1770,6 +1770,9 @@ task.spawn(function()
         if ok and customAsset and UI.MobileLogoImg and UI.MobileLogoImg.Parent then
             UI.MobileLogoImg.Image = customAsset
             UI.MobileFallbackIcon.Visible = false
+            if UI.TabButtons.TinyScript and UI.TabButtons.TinyScript.icon then
+                UI.TabButtons.TinyScript.icon.Image = customAsset
+            end
         end
     end
 end)
@@ -1983,6 +1986,7 @@ local Tabs = {
     { name = "Combat", iconId = "rbxassetid://98186551294424", category = true, subcategories = { "Aimbot", "Silent Aim" } },
     { name = "Visuals", iconId = "rbxassetid://80175980744052", category = true, subcategories = { "ESP", "Tracers & FOV" } },
     { name = "Utility", iconId = "rbxassetid://128329248371751", category = nil },
+    { name = "TinyScript", iconId = "rbxassetid://139603486234259", category = nil },
 }
 
 local function CreateNavButton(parent, text, iconId, layoutOrder, isCategory)
@@ -3565,6 +3569,112 @@ do
             _G.TinyScriptNemesisCleanup()
         end
     end, 10, Themes.Dark.error)
+end
+
+-- 7. TINYSCRIPT TAB (WEBSITE & DISCORD)
+do
+    local frame = UI.ContentFrames.TinyScript
+    local WebsiteUrl = "https://tinyscript.vercel.app"
+    local DiscordCode = "EypkZGHv6Q"
+    local DiscordUrl = "https://discord.gg/" .. DiscordCode
+
+    local function CopyLink(text, label)
+        local fn = setclipboard or toclipboard or (Clipboard and Clipboard.set)
+        if fn then
+            pcall(fn, tostring(text))
+            Notify("TinyScript", label .. " copied to clipboard!", 3)
+        else
+            Notify("TinyScript", text, 5)
+        end
+    end
+
+    CreateSectionHeader(frame, "TinyScript Official Links", 1)
+
+    local siteCard = CreateCard(frame, 2, 68)
+    local siteTitle = Instance.new("TextLabel")
+    siteTitle.Parent = siteCard
+    siteTitle.BackgroundTransparency = 1
+    siteTitle.Size = UDim2.new(1, 0, 0, 20)
+    siteTitle.Font = Enum.Font.GothamBold
+    siteTitle.Text = "Official Website"
+    siteTitle.TextColor3 = CurrentTheme.text
+    siteTitle.TextSize = 14
+    siteTitle.TextXAlignment = Enum.TextXAlignment.Left
+    siteTitle.ZIndex = 3
+
+    local siteUrlLbl = Instance.new("TextLabel")
+    siteUrlLbl.Parent = siteCard
+    siteUrlLbl.BackgroundTransparency = 1
+    siteUrlLbl.Position = UDim2.new(0, 0, 0, 24)
+    siteUrlLbl.Size = UDim2.new(1, 0, 0, 20)
+    siteUrlLbl.Font = Enum.Font.RobotoMono
+    siteUrlLbl.Text = WebsiteUrl
+    siteUrlLbl.TextColor3 = CurrentTheme.accent
+    siteUrlLbl.TextSize = 12
+    siteUrlLbl.TextXAlignment = Enum.TextXAlignment.Left
+    siteUrlLbl.ZIndex = 3
+
+    CreateButton(frame, "Copy Website Link", function()
+        CopyLink(WebsiteUrl, "Website URL")
+    end, 3)
+
+    local discCard = CreateCard(frame, 4, 68)
+    local discTitle = Instance.new("TextLabel")
+    discTitle.Parent = discCard
+    discTitle.BackgroundTransparency = 1
+    discTitle.Size = UDim2.new(1, 0, 0, 20)
+    discTitle.Font = Enum.Font.GothamBold
+    discTitle.Text = "Discord Server"
+    discTitle.TextColor3 = CurrentTheme.text
+    discTitle.TextSize = 14
+    discTitle.TextXAlignment = Enum.TextXAlignment.Left
+    discTitle.ZIndex = 3
+
+    local discUrlLbl = Instance.new("TextLabel")
+    discUrlLbl.Parent = discCard
+    discUrlLbl.BackgroundTransparency = 1
+    discUrlLbl.Position = UDim2.new(0, 0, 0, 24)
+    discUrlLbl.Size = UDim2.new(1, 0, 0, 20)
+    discUrlLbl.Font = Enum.Font.RobotoMono
+    discUrlLbl.Text = DiscordUrl
+    discUrlLbl.TextColor3 = CurrentTheme.accent
+    discUrlLbl.TextSize = 12
+    discUrlLbl.TextXAlignment = Enum.TextXAlignment.Left
+    discUrlLbl.ZIndex = 3
+
+    CreateButton(frame, "Copy Discord Invite", function()
+        CopyLink(DiscordUrl, "Discord invite")
+    end, 5)
+
+    CreateButton(frame, "Join Discord (Desktop RPC)", function()
+        local req = (syn and syn.request) or http_request or request or (http and http.request)
+        local sent = false
+        if req then
+            sent = pcall(function()
+                req({
+                    Url = "http://127.0.0.1:6463/rpc?v=1",
+                    Method = "POST",
+                    Headers = {
+                        ["Content-Type"] = "application/json",
+                        ["Origin"] = "https://discord.com",
+                    },
+                    Body = Services.HttpService:JSONEncode({
+                        cmd = "INVITE_BROWSER",
+                        args = { code = DiscordCode },
+                        nonce = Services.HttpService:GenerateGUID(false),
+                    }),
+                })
+            end)
+        end
+        CopyLink(DiscordUrl, sent and "Discord prompt sent & invite" or "Discord invite")
+    end, 6)
+
+    table.insert(State.ThemeBindings, function()
+        siteTitle.TextColor3 = CurrentTheme.text
+        siteUrlLbl.TextColor3 = CurrentTheme.accent
+        discTitle.TextColor3 = CurrentTheme.text
+        discUrlLbl.TextColor3 = CurrentTheme.accent
+    end)
 end
 
 -- ============================================================================
